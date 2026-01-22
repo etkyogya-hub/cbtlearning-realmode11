@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>REAL MODE 11 — FUNNEL BIO MULTI-STEP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#000;color:#fff;
+  font-family:Inter,Arial,Helvetica,sans-serif;
+  display:flex;justify-content:center;align-items:center;height:100vh;
+}
+.phone{
+  width:360px;height:640px;background:#050505;border-radius:28px;
+  border:4px solid #1e90ff;box-shadow:0 0 50px rgba(30,144,255,.7);
+  padding:16px;position:relative;overflow:hidden;
+}
+.top{display:flex;justify-content:space-between;font-size:13px;opacity:.9}
+.brand{color:#1e90ff;font-weight:800}
+.progress{width:100%;height:6px;background:#111;border-radius:4px;margin:10px 0 14px;overflow:hidden}
+.progress div{height:100%;width:0;background:#1e90ff;transition:.4s}
+h3{margin:10px 0}
+p{font-size:14px;opacity:.9;line-height:1.4}
+.option{
+  border:1px solid #333;padding:12px;border-radius:12px;margin-bottom:10px;cursor:pointer
+}
+.option:hover{background:#111}
+.correct{border-color:#00ff99;color:#00ff99}
+.wrong{border-color:#ff4444;color:#ff4444}
+button{
+  width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;
+  background:#1e90ff;color:#000;font-weight:800
+}
+.small{
+  background:#111;color:#1e90ff;border:1px solid #1e90ff
+}
+.card{
+  border:1px dashed #1e90ff;border-radius:12px;padding:12px;margin-top:10px;background:#060606
+}
+.footer{
+  position:absolute;bottom:10px;left:16px;right:16px;
+  font-size:12px;opacity:.75;text-align:center
+}
+</style>
+</head>
+
+<body>
+<div class="phone">
+  <div class="top">
+    <div class="brand">CBT•SNBT</div>
+    <div id="step">STEP 1/5</div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+
+  <div id="screen"></div>
+  <div class="footer">Preview edukatif • Bukan pengganti latihan lengkap</div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const ITEM={
+ q:"Jika 60% dari suatu bilangan adalah 48, berapakah 5/8 dari bilangan tersebut?",
+ o:["40","50","60","80"],
+ a:1,
+ diagnosis:[
+  "Kuat di: hitung dasar",
+  "Lemah di: konversi pecahan ↔ persen",
+  "Kesalahan umum: lompat langkah"
+ ],
+ recommend:[
+  "Latihan bertahap persen→pecahan",
+  "Audit langkah salah pribadi",
+  "Simulasi waktu SNBT"
+ ]
+};
+
+/* ================= FUNNEL ================= */
+let step=1, chosen=null;
+
+render();
+
+function render(){
+ document.getElementById("step").innerText=`STEP ${step}/5`;
+ document.getElementById("bar").style.width=((step-1)/5*100)+"%";
+ const s=document.getElementById("screen");
+ s.innerHTML="";
+
+ if(step===1){ // GRATIS: SOAL
+  s.innerHTML=`
+   <h3>Latihan Gratis</h3>
+   <p>${ITEM.q}</p>
+   ${ITEM.o.map((t,i)=>`<div class="option" onclick="pick(${i},this)">${t}</div>`).join("")}
+  `;
+ }
+
+ if(step===2){ // HASIL CEPAT
+  s.innerHTML=`
+   <h3>Hasil Cepat</h3>
+   <div class="card">
+     Jawaban kamu: <b>${ITEM.o[chosen]}</b><br>
+     Status: ${chosen===ITEM.a?'<span style="color:#00ff99">Benar</span>':'<span style="color:#ff4444">Salah</span>'}
+   </div>
+   <button onclick="next()">Lihat Diagnosis</button>
+  `;
+ }
+
+ if(step===3){ // DIAGNOSIS
+  s.innerHTML=`
+   <h3>Diagnosis Singkat</h3>
+   <div class="card">
+     ${ITEM.diagnosis.map(d=>`• ${d}<br>`).join("")}
+   </div>
+   <button onclick="next()">Lihat Rekomendasi</button>
+  `;
+ }
+
+ if(step===4){ // VALUE (TRUST)
+  s.innerHTML=`
+   <h3>Rekomendasi Personal</h3>
+   <div class="card">
+     ${ITEM.recommend.map(r=>`• ${r}<br>`).join("")}
+   </div>
+   <div class="card">
+     🔒 <b>Dikunci:</b> Audit meta-reasoning, kalibrasi keyakinan,
+     peta kesalahan pribadi, dan simulasi progres.
+   </div>
+   <button onclick="next()">Buka Versi Lengkap</button>
+  `;
+ }
+
+ if(step===5){ // CTA BIO
+  s.innerHTML=`
+   <h3>Akses Versi Lengkap</h3>
+   <p>
+    Kamu baru melihat <b>preview</b>.<br>
+    Versi lengkap memberi:
+   </p>
+   <div class="card">
+     • Rationale 7 langkah penuh<br>
+     • Riwayat salah pribadi<br>
+     • Target latihan otomatis<br>
+     • Mode ujian & progres
+   </div>
+   <button onclick="cta()">Lanjut via Bio</button>
+   <button class="small" onclick="reset()">Ulangi Preview</button>
+  `;
+ }
+
+ document.getElementById("bar").style.width=((step)/5*100)+"%";
+}
+
+function pick(i,el){
+ chosen=i;
+ document.querySelectorAll(".option").forEach((o,n)=>{
+  if(n===ITEM.a) o.classList.add("correct");
+  else if(n===i) o.classList.add("wrong");
+ });
+ setTimeout(()=>{step=2;render()},700);
+}
+
+function next(){ step++; render(); }
+function reset(){ step=1; chosen=null; render(); }
+function cta(){
+ alert("Akses CBT lengkap & Rationale Generator tersedia di bio.");
+}
+</script>
+</body>
+</html>
